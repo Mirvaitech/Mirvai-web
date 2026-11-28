@@ -24,7 +24,6 @@ export type ActiveModal =
   | { type: 'form'; kind: 'viewing' | 'enquire'; id?: string }
   | { type: 'submitted'; kind?: 'viewing' | 'enquire' }
   | { type: 'about' }
-  | { type: 'contact' }
   | null;
 
 interface ReviewDialogsProps {
@@ -38,7 +37,6 @@ interface ReviewDialogsProps {
   onCloseMenu: () => void;
   onBrowseProperties: () => void;
   onMenuFilterSelect: (categoryId: string) => void;
-  onOpenContactFromMenu: () => void;
   onOpenAboutFromMenu: () => void;
   onCloseModal: () => void;
   onToggleSave: (propertyId: string) => void;
@@ -64,7 +62,6 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
   onCloseMenu,
   onBrowseProperties,
   onMenuFilterSelect,
-  onOpenContactFromMenu,
   onOpenAboutFromMenu,
   onCloseModal,
   onToggleSave,
@@ -651,31 +648,7 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
       );
     }
 
-    return (
-      <>
-        <h2 id="modal-title">Talk to MIRVAI</h2>
-        <p>
-          Speak directly with our Lagos advisory team on WhatsApp or send a tailored property
-          enquiry below.
-        </p>
-        <div className="form-actions">
-          <a
-            className="button whatsapp-button"
-            href={buildWhatsAppUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Chat on WhatsApp ({WHATSAPP_DISPLAY}) ↗
-          </a>
-          <button type="button" className="button primary" onClick={() => onOpenForm('enquire')}>
-            Make a website enquiry{' '}
-            <svg aria-hidden="true">
-              <use href="#i-arrow" />
-            </svg>
-          </button>
-        </div>
-      </>
-    );
+    return null;
   };
 
   return (
@@ -742,10 +715,6 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
               </button>
             </>
           )}
-
-          <button type="button" className="menu-link" onClick={onOpenContactFromMenu}>
-            Contact
-          </button>
 
           <button
             type="button"
