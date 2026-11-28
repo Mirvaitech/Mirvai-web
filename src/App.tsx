@@ -39,6 +39,20 @@ const OFF_PLAN_LABEL = /\boff[\s_\-‑–]*plan\b/i;
 const PAYMENT_DETAIL = /\b(?:payment\s+(?:plans?|schedules?|milestones?|terms?)|milestone payments?|structured milestones|(?:initial|upfront|booking|reservation)\s+(?:deposit|payment|install?ment)|(?:down\s*payment|deposit)\b|install?ments?)\b/i;
 
 function websiteListing(listing: HomeListing): HomeListing {
+  const street = /\bimam\s+a(?:gusto|ugusto)\s+close\b/i;
+  if (listing.price === 650000000 && listing.currency !== 'USD' && street.test(listing.locale)) {
+    const hideStreet = (text: string) => text.replace(
+      /\bimam\s+a(?:gusto|ugusto)\s+close\b(?:\s*,?\s*(?:victoria island|vi)\b(?:\s*,?\s*lagos\b)?)?/gi,
+      'Victoria Island'
+    );
+    listing = {
+      ...listing,
+      locale: 'Victoria Island',
+      publicLocation: 'Victoria Island',
+      description: hideStreet(listing.description),
+      features: listing.features?.map(hideStreet),
+    };
+  }
   if (!OFF_PLAN_LABEL.test(listing.type) && !OFF_PLAN_LABEL.test(listing.status ?? '') &&
       !OFF_PLAN_LABEL.test(listing.name)) return listing;
 
@@ -221,9 +235,9 @@ export function App() {
     }));
   };
 
-  const handleOpenProperty = (propertyId: string) => {
+  const handleOpenProperty = (propertyId: string, startWithVideo = false) => {
     setMenuOpen(false);
-    setActiveModal({ type: 'property', id: propertyId });
+    setActiveModal({ type: 'property', id: propertyId, startWithVideo });
   };
 
   const handleOpenForm = (kind: 'viewing' | 'enquire', propertyId?: string) => {
