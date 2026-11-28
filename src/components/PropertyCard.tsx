@@ -29,8 +29,12 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
 }) => {
   const descriptionId = useId();
   const art = resolveListingImage(item);
-  const badgeText =
-    !item.status || item.status === 'Available'
+  const isOffPlan = /\boff[\s_\-‑–]*plan\b/i.test(
+    `${item.type} ${item.status ?? ''} ${item.name}`
+  );
+  const badgeText = websiteRate && isOffPlan
+    ? 'OFF-PLAN'
+    : !item.status || item.status === 'Available'
       ? 'FOR SALE'
       : item.status.toUpperCase();
   const { preview, truncated } = truncateDescription(
