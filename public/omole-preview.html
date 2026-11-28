@@ -22,7 +22,7 @@ button{font:inherit;cursor:pointer}.arrow{position:absolute;top:calc(50% - 1rem)
 :focus-visible{outline:2px solid #9a6530;outline-offset:2px}.track:focus-visible{outline-offset:-4px}
 .copy{padding-block:.5rem}.place{font-size:.76rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
 h1{font:400 clamp(2.25rem,5vw,4.5rem)/1.04 var(--serif);margin:.55rem 0 1rem}.intro{font:1.13rem/1.6 var(--serif)}
-.price{font:1.75rem var(--serif);margin:1.3rem 0 .05rem}.fee{font-size:.85rem;color:var(--muted);margin:0 0 1.25rem}
+.price{font:1.75rem var(--serif);margin:1.3rem 0 .05rem}.usd-price{margin:0 0 .25rem;font-size:1rem;color:var(--muted)}.fee{font-size:.85rem;color:var(--muted);margin:0 0 1.25rem}
 details{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.75rem 0}summary{cursor:pointer}details ul{padding-left:1.25rem;margin:.7rem 0 .2rem}
 @media(max-width:740px){article{grid-template-columns:1fr}.copy{padding-block:0}figure img{height:auto;aspect-ratio:4/5}}
 @media(prefers-reduced-motion:reduce){.track{scroll-behavior:auto}}
@@ -50,8 +50,25 @@ details{border-top:1px solid var(--line);border-bottom:1px solid var(--line);pad
 <p class="place">Omole Phase 2, Lagos Mainland</p>
 <h1>4-Bedroom Semi-Detached Triplex</h1>
 <p class="intro">Set within a quiet gated estate in Omole Phase 2, this three-storey home pairs a fitted kitchen with four en-suite bedrooms.</p>
-<p class="price">₦550,000,000</p><p class="fee">Price guide · Excludes brokerage fee</p>
-<details><summary>View property details</summary><ul><li>Fitted kitchen and walk-in shower</li><li>Allocated parking</li><li>Semi-automated features</li><li>Certificate of Occupancy and building plan permit</li></ul></details>
+<div class="prices" data-naira="550000000">
+<p class="price">₦550,000,000</p>
+<p class="usd-price" aria-live="polite">Loading dollar price…</p>
+<p class="fee">Price guide · Excludes brokerage fee</p>
+</div>
+<details>
+<summary>View property details</summary>
+<ul>
+<li>Four en-suite bedrooms</li>
+<li>Deluxe finishes</li>
+<li>Fitted kitchen</li>
+<li>Walk-in shower</li>
+<li>Allocated parking</li>
+<li>Stable electricity</li>
+<li>Gated estate in a quiet neighbourhood</li>
+<li>Semi-automated features</li>
+</ul>
+<p><strong>Property documents</strong> · Certificate of Occupancy (C of O) and building plan permit</p>
+</details>
 </div>
 </article></main>
 <script>
@@ -79,5 +96,39 @@ track.addEventListener('keydown', event => {
   event.preventDefault();
   go(event.key === 'ArrowLeft' ? -1 : 1);
 });
+const prices = document.querySelector('.prices');
+const dollarPrice = document.querySelector('.usd-price');
+const formatUsd = new Intl.NumberFormat('en-US', {
+  style: 'currency', currency: 'USD', maximumFractionDigits: 0
+});
+function showDollarPrice(rate) {
+  dollarPrice.textContent = formatUsd.format(Number(prices.dataset.naira) / rate);
+}
+async function loadDollarPrice() {
+  const maxAge = 48 * 60 * 60 * 1000;
+  const fallback = {rate: 1365.956597, updatedAt: 1795737751000};
+  if (Date.now() - fallback.updatedAt <= maxAge) showDollarPrice(fallback.rate);
+  try {
+    const response = await fetch('https://open.er-api.com/v6/latest/USD', {
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!response.ok) throw new Error('Exchange rate unavailable');
+    const data = await response.json();
+    const rate = Number(data.rates?.NGN);
+    const updatedAt = Number(data.time_last_update_unix) * 1000;
+    if (data.result !== 'success' || data.base_code !== 'USD' ||
+        !Number.isFinite(rate) || rate <= 0 ||
+        !Number.isFinite(updatedAt) || updatedAt <= 0 ||
+        updatedAt > Date.now() + 300000 || Date.now() - updatedAt > maxAge) {
+      throw new Error('Exchange rate unavailable');
+    }
+    showDollarPrice(rate);
+  } catch {
+    if (Date.now() - fallback.updatedAt > maxAge) {
+      dollarPrice.textContent = 'Dollar price temporarily unavailable';
+    }
+  }
+}
+void loadDollarPrice();
 </script>
 </html>
