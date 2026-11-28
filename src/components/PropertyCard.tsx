@@ -4,6 +4,7 @@ import {
   formatCardLocation,
   formatListingPrice,
   HomeListing,
+  isOmoleTriplex,
   parseVideoEmbed,
   resolveListingGallery,
   truncateDescription,
@@ -115,10 +116,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   const allFeatures = item.features || [];
   const title = websiteRate ? shortPropertyTitle(item) : item.name;
   const prices = websiteRate ? listingPricePair(item.price, item.currency, websiteRate) : null;
-  const hasOmoleStory = Boolean(websiteRate) &&
-    /\bomole[\s-]*(?:phase[\s-]*)?(?:2|ii)\b/i.test(`${item.locale} ${item.name}`) &&
-    /\b4[\s-]*bedroom semi-detached(?: triplex)?\b/i.test(title) &&
-    (/\btriplex\b/i.test(item.name) || (item.price === 550000000 && item.currency !== 'USD'));
+  const hasOmoleStory = Boolean(websiteRate) && isOmoleTriplex(item);
 
 
   return (
