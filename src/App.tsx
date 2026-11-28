@@ -6,10 +6,12 @@ import {
   filterHomes,
   homeById,
   HomeListing,
+  isOmoleTriplex,
   loadReviewState,
   markRequestAsReviewed,
   pathForView,
   removeListing,
+  resolveListingGallery,
   resolveViewFromPath,
   ReviewState,
   saveReviewState,
@@ -39,6 +41,15 @@ const OFF_PLAN_LABEL = /\boff[\s_\-‑–]*plan\b/i;
 const PAYMENT_DETAIL = /\b(?:payment\s+(?:plans?|schedules?|milestones?|terms?)|milestone payments?|structured milestones|(?:initial|upfront|booking|reservation)\s+(?:deposit|payment|install?ment)|(?:down\s*payment|deposit)\b|install?ments?)\b/i;
 
 function websiteListing(listing: HomeListing): HomeListing {
+  if (isOmoleTriplex(listing)) {
+    const cover = '/properties/omole-phase-2/front-exterior.svg';
+    listing = {
+      ...listing,
+      photoUrl: cover,
+      images: resolveListingGallery(listing).map(({ src }) => src).filter((src) => src !== cover),
+    };
+  }
+
   const street = /\bimam\s+a(?:gusto|ugusto)\s+close\b/i;
   if (listing.price === 650000000 && listing.currency !== 'USD' && street.test(listing.locale)) {
     const hideStreet = (text: string) => text.replace(
