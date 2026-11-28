@@ -99,8 +99,8 @@ export const ReviewWebsiteView: React.FC<ReviewWebsiteViewProps> = ({
               <h1>The Lagos Collection.</h1>
             </div>
             <p>
-              Explore homes and land from independent developers and property owners. Search across
-              Lagos Island and Mainland.
+              Find homes and land across Lagos Island and Mainland. MIRVAI helps you shortlist
+              properties and arrange an in-person inspection or a video walkthrough from abroad.
             </p>
           </div>
 
@@ -204,7 +204,7 @@ export const ReviewWebsiteView: React.FC<ReviewWebsiteViewProps> = ({
       <footer className="site-foot" id="contact">
         <div>
           <div className="wordmark">MIRVAI</div>
-          <p>Find. Own. Grow.</p>
+          <p>Find. Grow. Invest.</p>
         </div>
         <div className="actions">
           <button type="button" className="button outline" onClick={onContact}>
