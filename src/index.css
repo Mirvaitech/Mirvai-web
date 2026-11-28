@@ -201,6 +201,9 @@ dialog::backdrop{background:#100d09bf}
 .drawer .menu-link:hover,.drawer .menu-main:hover,.drawer summary:hover{color:var(--gold)}
 .drawer details{border-bottom:0}
 .drawer #menu-types{padding-left:.75rem}
+.drawer .menu-legal{margin-top:1.35rem;border-top:1px solid var(--line);padding-top:.35rem}
+.drawer .menu-legal .menu-link{border-top:0;font-size:.78rem;color:var(--muted)}
+.drawer .menu-legal .menu-link:hover,.drawer .menu-legal .menu-link:focus-visible{color:var(--gold)}
 .modal h2{font-size:clamp(1.9rem,6vw,3.1rem);margin:.25rem 0 .85rem}
 .modal p:not(.eyebrow){color:var(--muted);margin-bottom:.7rem}
 .modal .property-photo{aspect-ratio:16 / 9;height:auto;margin:.85rem 0}
