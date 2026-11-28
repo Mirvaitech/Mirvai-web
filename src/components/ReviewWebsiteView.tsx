@@ -21,7 +21,6 @@ interface ReviewWebsiteViewProps {
   onResetFilters: () => void;
   onOpenMenu: () => void;
   onEnquire: (propertyId?: string) => void;
-  onContact: () => void;
   onOpenProperty: (propertyId: string) => void;
   onNavigateView: (view: SurfaceView) => void;
 }
@@ -39,7 +38,6 @@ export const ReviewWebsiteView: React.FC<ReviewWebsiteViewProps> = ({
   onResetFilters,
   onOpenMenu,
   onEnquire,
-  onContact,
   onOpenProperty,
   onNavigateView,
 }) => {
@@ -208,9 +206,6 @@ export const ReviewWebsiteView: React.FC<ReviewWebsiteViewProps> = ({
           <p>Find. Grow. Invest.</p>
         </div>
         <div className="actions">
-          <button type="button" className="button outline" onClick={onContact}>
-            Contact options
-          </button>
           <button type="button" className="button primary" onClick={() => onEnquire()}>
             Make an enquiry
           </button>
