@@ -605,12 +605,13 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
         <>
           <h2 id="modal-title">About MIRVAI</h2>
           <p>
-            MIRVAI Realty &amp; Investment works with a network of property developers across Lagos
-            State. We help buyers find homes and land on the Mainland and Island, shortlist
-            properties within their budget, and arrange in-person inspections or video walkthroughs.
+            We work with a network of property developers across Lagos State, helping buyers in
+            Lagos, elsewhere in Nigeria, and abroad find homes and land on the Mainland and Island.
           </p>
           <p>
-            We serve buyers in Lagos, across Nigeria, and abroad.
+            Tell us where you’d like to buy and what you’d like to spend. We’ll help you narrow
+            the search and arrange an in-person inspection or a video walkthrough when you’re
+            ready to take a closer look.
           </p>
           <p><strong>Find. Grow. Invest.</strong></p>
           <button type="button" className="button primary" onClick={() => onOpenForm('viewing')}>
