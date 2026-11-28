@@ -96,6 +96,6 @@ export function listingPricePair(
   }
   return {
     naira: ngn(amount),
-    dollars: validRate ? `Approx. ${usd(amount / rate)}` : state.loading ? 'USD estimate loading…' : 'USD estimate unavailable',
+    dollars: validRate ? usd(amount / rate) : state.loading ? 'USD estimate loading…' : 'USD estimate unavailable',
   };
 }
