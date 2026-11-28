@@ -72,6 +72,7 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
 }) => {
   const drawerRef = useRef<HTMLDialogElement>(null);
   const modalRef = useRef<HTMLDialogElement>(null);
+  const photoTouch = useRef<{ x: number; y: number } | null>(null);
 
   const [enqLocation, setEnqLocation] = useState('');
   const [enqTimeline, setEnqTimeline] = useState<string>(TIMELINE_OPTIONS[1]);
@@ -203,14 +204,22 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
 
       const safeIdx = slides.length > 0 ? Math.min(activeMediaIdx, slides.length - 1) : 0;
       const currentSlide = slides[safeIdx];
+      const photoFirst = showWebsitePrices && slides.length > 0;
+      const moveMedia = (step: number) => {
+        setActiveMediaIdx((safeIdx + step + slides.length) % slides.length);
+      };
+      const heading = (
+        <>
+            <h2 id="modal-title">{item.name}</h2>
+            <p className="eyebrow">
+              {categoryLabel(item.type)} / {item.locale} · Lagos {item.area}
+            </p>
+        </>
+      );
 
       return (
-        <>
-          <h2 id="modal-title">{item.name}</h2>
-          <p className="eyebrow">
-            {categoryLabel(item.type)} / {item.locale} · Lagos {item.area}
-          </p>
-
+        <div className={photoFirst ? 'property-editorial' : undefined}>
+          {!photoFirst && heading}
           {slides.length > 0 && currentSlide && (
             <div className="property-media">
               <div className="media-stage">
@@ -221,6 +230,24 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
                     alt={currentSlide.alt}
                     width={1050}
                     height={700}
+                    draggable={false}
+                    onTouchStart={photoFirst && slides.length > 1 ? (event) => {
+                      const touch = event.touches[0];
+                      photoTouch.current = event.touches.length === 1 && touch
+                        ? { x: touch.clientX, y: touch.clientY } : null;
+                    } : undefined}
+                    onTouchCancel={() => { photoTouch.current = null; }}
+                    onTouchEnd={photoFirst && slides.length > 1 ? (event) => {
+                      const start = photoTouch.current;
+                      photoTouch.current = null;
+                      const touch = event.changedTouches[0];
+                      if (!start || !touch) return;
+                      const x = touch.clientX - start.x;
+                      const y = touch.clientY - start.y;
+                      if (Math.abs(x) >= 45 && Math.abs(x) > Math.abs(y) * 1.4) {
+                        moveMedia(x < 0 ? 1 : -1);
+                      }
+                    } : undefined}
                   />
                 ) : currentSlide.mode === 'embed' ? (
                   <iframe
@@ -254,9 +281,7 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
                         type="button"
                         className="media-nav-btn"
                         aria-label="Previous media"
-                        onClick={() =>
-                          setActiveMediaIdx((safeIdx - 1 + slides.length) % slides.length)
-                        }
+                        onClick={() => moveMedia(-1)}
                       >
                         ←
                       </button>
@@ -264,7 +289,7 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
                         type="button"
                         className="media-nav-btn"
                         aria-label="Next media"
-                        onClick={() => setActiveMediaIdx((safeIdx + 1) % slides.length)}
+                        onClick={() => moveMedia(1)}
                       >
                         →
                       </button>
@@ -304,59 +329,62 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
             </div>
           )}
 
-          {showWebsitePrices && isOffPlan && gallery.length > 0 && (
-            <p>Off-plan images may include architectural renders.</p>
-          )}
+          <div className={photoFirst ? 'property-editorial-copy' : undefined}>
+            {photoFirst && heading}
+            {showWebsitePrices && isOffPlan && gallery.length > 0 && (
+              <p>Off-plan images may include architectural renders.</p>
+            )}
 
-          {prices ? (
-            <div className="modal-dual-price">
-              <strong>{prices.naira}</strong>
-              {prices.dollars && <span className="secondary-price">{prices.dollars}</span>}
-              <span>{item.status || 'Available'}{item.beds ? ` · ${item.beds} bedrooms` : ''}</span>
+            {prices ? (
+              <div className="modal-dual-price">
+                <strong>{prices.naira}</strong>
+                {prices.dollars && <span className="secondary-price">{prices.dollars}</span>}
+                <span>{item.status || 'Available'}{item.beds ? ` · ${item.beds} bedrooms` : ''}</span>
+              </div>
+            ) : (
+              <p>
+                <strong>{formatListingPrice(item.price, item.currency)}</strong> ·{' '}
+                {item.status || 'Available'}
+                {item.beds ? ` · ${item.beds} bedrooms` : ''}
+              </p>
+            )}
+            <p>{item.description}</p>
+            {item.features && item.features.length > 0 && (
+              <ul className="modal-features-list" aria-label="Property features">
+                {item.features.map((feat, idx) => (
+                  <li key={`${item.id}-mfeat-${idx}`}>{feat}</li>
+                ))}
+              </ul>
+            )}
+            <div className="actions">
+              <button
+                type="button"
+                className="button primary"
+                onClick={() => onOpenForm('viewing', item.id)}
+              >
+                Request a viewing
+              </button>
+              <button
+                type="button"
+                className="button outline"
+                onClick={() => onOpenForm('enquire', item.id)}
+              >
+                Enquire
+              </button>
+              <button
+                type="button"
+                className="button outline"
+                aria-pressed={isSaved}
+                onClick={() => onToggleSave(item.id)}
+              >
+                <svg aria-hidden="true">
+                  <use href="#i-saved" />
+                </svg>
+                {isSaved ? 'Saved · remove' : 'Save home'}
+              </button>
             </div>
-          ) : (
-            <p>
-              <strong>{formatListingPrice(item.price, item.currency)}</strong> ·{' '}
-              {item.status || 'Available'}
-              {item.beds ? ` · ${item.beds} bedrooms` : ''}
-            </p>
-          )}
-          <p>{item.description}</p>
-          {item.features && item.features.length > 0 && (
-            <ul className="modal-features-list" aria-label="Property features">
-              {item.features.map((feat, idx) => (
-                <li key={`${item.id}-mfeat-${idx}`}>{feat}</li>
-              ))}
-            </ul>
-          )}
-          <div className="actions">
-            <button
-              type="button"
-              className="button primary"
-              onClick={() => onOpenForm('viewing', item.id)}
-            >
-              Request a viewing
-            </button>
-            <button
-              type="button"
-              className="button outline"
-              onClick={() => onOpenForm('enquire', item.id)}
-            >
-              Enquire
-            </button>
-            <button
-              type="button"
-              className="button outline"
-              aria-pressed={isSaved}
-              onClick={() => onToggleSave(item.id)}
-            >
-              <svg aria-hidden="true">
-                <use href="#i-saved" />
-              </svg>
-              {isSaved ? 'Saved · remove' : 'Save home'}
-            </button>
           </div>
-        </>
+        </div>
       );
     }
 
@@ -780,7 +808,7 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
       <dialog
         id="modal"
         ref={modalRef}
-        className="modal"
+        className={showWebsitePrices && activeModal?.type === 'property' ? 'modal modal-property' : 'modal'}
         aria-labelledby="modal-title"
         onClose={onCloseModal}
       >
