@@ -381,6 +381,14 @@ const resolveSingleImageSource = (
   return null;
 };
 
+export function isOmoleTriplex(listing: Pick<HomeListing, 'locale' | 'name' | 'type' | 'beds' | 'price' | 'currency'>): boolean {
+  const name = listing.name;
+  return /\bomole[\s-]*(?:phase[\s-]*)?(?:2|ii)\b/i.test(`${listing.locale} ${name}`) &&
+    (listing.beds === 4 || /\b(?:4|four)[\s-]*bed(?:room)?s?\b/i.test(name)) &&
+    /\bsemi\b/i.test(`${listing.type} ${name}`) &&
+    (/\btriplex\b/i.test(name) || (listing.price === 550000000 && listing.currency !== 'USD'));
+}
+
 export const resolveListingGallery = (
   item: Pick<HomeListing, 'name' | 'photo' | 'photoUrl' | 'images'>
 ): { src: string; alt: string }[] => {
