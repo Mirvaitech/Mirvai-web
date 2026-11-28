@@ -106,6 +106,11 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   const allFeatures = item.features || [];
   const title = websiteRate ? shortPropertyTitle(item) : item.name;
   const prices = websiteRate ? listingPricePair(item.price, item.currency, websiteRate) : null;
+  const hasOmoleStory = Boolean(websiteRate) &&
+    /\bomole[\s-]*(?:phase[\s-]*)?(?:2|ii)\b/i.test(`${item.locale} ${item.name}`) &&
+    /\b4[\s-]*bedroom semi-detached(?: triplex)?\b/i.test(title) &&
+    (/\btriplex\b/i.test(item.name) || (item.price === 550000000 && item.currency !== 'USD'));
+
 
   return (
     <article className={`luxury-card ${compact ? 'is-compact' : ''}`}>
@@ -209,6 +214,14 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
               </ul>
             )}
           </>
+        )}
+
+        {hasOmoleStory && (
+          <div className="luxury-card-desc">
+            <a className="luxury-card-desc-link" href="/omole-preview.html">
+              Explore the Omole triplex
+            </a>
+          </div>
         )}
 
         <button
