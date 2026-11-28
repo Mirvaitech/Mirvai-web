@@ -99,8 +99,9 @@ export const ReviewWebsiteView: React.FC<ReviewWebsiteViewProps> = ({
               <h1>The Lagos Collection.</h1>
             </div>
             <p>
-              Find homes and land across Lagos Island and Mainland. MIRVAI helps you shortlist
-              properties and arrange an in-person inspection or a video walkthrough from abroad.
+              Explore homes and land across Lagos Mainland and Island. Whether you’re in Lagos,
+              elsewhere in Nigeria, or abroad, MIRVAI can help you shortlist properties and arrange
+              an in-person inspection or a video walkthrough.
             </p>
           </div>
 
