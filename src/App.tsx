@@ -254,7 +254,7 @@ export function App() {
       ...prev,
       requests: [newRequest, ...prev.requests].slice(0, 100),
     }));
-    setActiveModal({ type: 'submitted' });
+    setActiveModal({ type: 'submitted', kind });
 
     void syncEnquiryCreate(newRequest).then((convexId) => {
       if (convexId) {
@@ -558,6 +558,10 @@ export function App() {
         onBrowseProperties={handleBrowseFromMenu}
         onMenuFilterSelect={handleMenuFilterSelect}
         onOpenContactFromMenu={handleOpenContact}
+        onOpenAboutFromMenu={() => {
+          setMenuOpen(false);
+          setActiveModal({ type: 'about' });
+        }}
         onCloseModal={() => setActiveModal(null)}
         onToggleSave={handleToggleSave}
         onOpenForm={handleOpenForm}
