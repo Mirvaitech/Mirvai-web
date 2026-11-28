@@ -608,13 +608,12 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
         <>
           <h2 id="modal-title">About MIRVAI</h2>
           <p>
-            MIRVAI Realty &amp; Investment helps buyers find homes and land across Lagos Mainland
-            and Island. We help you shortlist properties within your budget and arrange in-person
-            inspections or video walkthroughs.
+            MIRVAI Realty &amp; Investment works with a network of property developers across Lagos
+            State. We help buyers find homes and land on the Mainland and Island, shortlist
+            properties within their budget, and arrange in-person inspections or video walkthroughs.
           </p>
           <p>
-            Founded by Osuwah Nkechi Racheal, MIRVAI serves buyers in Lagos, across Nigeria,
-            and abroad.
+            We serve buyers in Lagos, across Nigeria, and abroad.
           </p>
           <p><strong>Find. Grow. Invest.</strong></p>
           <button type="button" className="button primary" onClick={() => onOpenForm('viewing')}>
