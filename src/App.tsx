@@ -35,6 +35,28 @@ const ACCEPTED_PORTRAIT_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image
 const MAX_PORTRAIT_BYTES = 8 * 1024 * 1024;
 const SYNC_CHANNEL = 'mirvai-courtyard-sync';
 
+const OFF_PLAN_LABEL = /\boff[\s_\-‑–]*plan\b/i;
+const PAYMENT_DETAIL = /\b(?:payment\s+(?:plans?|schedules?|milestones?|terms?)|milestone payments?|structured milestones|(?:initial|upfront|booking|reservation)\s+(?:deposit|payment|install?ment)|(?:down\s*payment|deposit)\b|install?ments?)\b/i;
+
+function websiteListing(listing: HomeListing): HomeListing {
+  if (!OFF_PLAN_LABEL.test(listing.type) && !OFF_PLAN_LABEL.test(listing.status ?? '') &&
+      !OFF_PLAN_LABEL.test(listing.name)) return listing;
+
+  return {
+    ...listing,
+    description: listing.description
+      .split('\n')
+      .map((line) => line
+        .replace(/\bwith milestone payment schedules,\s*/gi, 'with ')
+        .split(/(?<=[.!?])\s+|;\s*|,\s*(?=(?:payment\s+(?:plan|terms|schedule)|(?:initial|upfront)\s+deposit)\b)/i)
+        .filter((sentence) => !PAYMENT_DETAIL.test(sentence))
+        .join(' '))
+      .join('\n')
+      .trim(),
+    features: listing.features?.filter((feature) => !PAYMENT_DETAIL.test(feature)),
+  };
+}
+
 export function App() {
   const [state, setState] = useState<ReviewState>(() => loadReviewState());
   const [view, setView] = useState<SurfaceView>(() =>
@@ -163,9 +185,10 @@ export function App() {
     });
   };
 
+  const websiteListings = useMemo(() => state.listings.map(websiteListing), [state.listings]);
   const webListings = useMemo(
-    () => filterHomes(webFilter, webArea, state.drafts, state.listings, webQuery),
-    [webFilter, webArea, state.drafts, state.listings, webQuery]
+    () => filterHomes(webFilter, webArea, state.drafts, websiteListings, webQuery),
+    [webFilter, webArea, state.drafts, websiteListings, webQuery]
   );
 
   const appListings = useMemo(
@@ -528,7 +551,7 @@ export function App() {
         activeModal={activeModal}
         showWebsitePrices={view === 'website'}
         usdRate={usdRate}
-        listings={state.listings}
+        listings={view === 'website' ? websiteListings : state.listings}
         savedIds={state.saved}
         toastMessage={toastMessage}
         onCloseMenu={() => setMenuOpen(false)}
