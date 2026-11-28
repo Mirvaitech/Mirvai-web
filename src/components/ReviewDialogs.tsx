@@ -20,7 +20,7 @@ import { listingPricePair } from '../lib/listingPresentation';
 import type { UsdRateState } from '../lib/listingPresentation';
 
 export type ActiveModal =
-  | { type: 'property'; id: string }
+  | { type: 'property'; id: string; startWithVideo?: boolean }
   | { type: 'form'; kind: 'viewing' | 'enquire'; id?: string }
   | { type: 'submitted'; kind?: 'viewing' | 'enquire' }
   | { type: 'about' }
@@ -100,7 +100,8 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
     if (!modal) return;
     if (activeModal) {
       if (activeModal.type === 'property') {
-        setActiveMediaIdx(0);
+        const property = homeById(activeModal.id, listings);
+        setActiveMediaIdx(activeModal.startWithVideo && property ? resolveListingGallery(property).length : 0);
       }
       if (activeModal.type === 'form') {
         const item = homeById(activeModal.id, listings);
@@ -212,7 +213,7 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
         <>
             <h2 id="modal-title">{item.name}</h2>
             <p className="eyebrow">
-              {categoryLabel(item.type)} / {item.locale} · Lagos {item.area}
+              {categoryLabel(item.type)} / {item.publicLocation ?? `${item.locale} · Lagos ${item.area}`}
             </p>
         </>
       );
