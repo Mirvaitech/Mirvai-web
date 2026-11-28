@@ -93,13 +93,13 @@ export const ReviewWebsiteView: React.FC<ReviewWebsiteViewProps> = ({
         <div className="section-inner">
           <div className="section-intro">
             <div>
-              <p className="eyebrow">01 / MIRVAI</p>
+              <p className="eyebrow">MIRVAI Realty &amp; Investment</p>
               <h1>The Lagos Collection.</h1>
             </div>
             <p>
-              Explore homes and land across Lagos Mainland and Island. Whether you’re in Lagos,
-              elsewhere in Nigeria, or abroad, MIRVAI can help you shortlist properties and arrange
-              an in-person inspection or a video walkthrough.
+              From city apartments to land with room to build, explore properties across Lagos
+              Mainland and Island. When a place catches your eye, we can arrange an in-person
+              inspection or a video walkthrough.
             </p>
           </div>
 
