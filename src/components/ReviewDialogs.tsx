@@ -22,7 +22,8 @@ import type { UsdRateState } from '../lib/listingPresentation';
 export type ActiveModal =
   | { type: 'property'; id: string }
   | { type: 'form'; kind: 'viewing' | 'enquire'; id?: string }
-  | { type: 'submitted' }
+  | { type: 'submitted'; kind?: 'viewing' | 'enquire' }
+  | { type: 'about' }
   | { type: 'contact' }
   | null;
 
@@ -38,6 +39,7 @@ interface ReviewDialogsProps {
   onBrowseProperties: () => void;
   onMenuFilterSelect: (categoryId: string) => void;
   onOpenContactFromMenu: () => void;
+  onOpenAboutFromMenu: () => void;
   onCloseModal: () => void;
   onToggleSave: (propertyId: string) => void;
   onOpenForm: (kind: 'viewing' | 'enquire', propertyId?: string) => void;
@@ -63,6 +65,7 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
   onBrowseProperties,
   onMenuFilterSelect,
   onOpenContactFromMenu,
+  onOpenAboutFromMenu,
   onCloseModal,
   onToggleSave,
   onOpenForm,
@@ -128,8 +131,21 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
 
     if (activeModal.kind === 'viewing') {
       const formData = new FormData(e.currentTarget);
-      const summary = Array.from(formData.values()).join(' · ');
-      onSubmitForm('viewing', summary, activeModal.id);
+      const timeline = String(formData.get('when') ?? '');
+      const channel = String(formData.get('channel') ?? '');
+      const clientName = String(formData.get('clientName') ?? '').trim();
+      const clientContact = String(formData.get('clientContact') ?? '').trim();
+      const location = String(formData.get('location') ?? enqLocation).trim();
+      if (showWebsitePrices && (!clientName || !clientContact || !location)) {
+        setFormError('Please enter the property or area, your name, and a WhatsApp number or email.');
+        return;
+      }
+      onSubmitForm('viewing', [channel, timeline].join(' · '), activeModal.id, {
+        location: location || undefined,
+        timeline,
+        clientName: clientName || undefined,
+        clientContact: clientContact || undefined,
+      });
       return;
     }
 
@@ -349,7 +365,9 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
 
     if (activeModal.type === 'form') {
       const item = homeById(activeModal.id, listings);
-      const heading = activeModal.kind === 'viewing' ? 'Request a viewing' : 'Make an enquiry';
+      const heading = activeModal.kind === 'viewing'
+        ? showWebsitePrices ? 'Book an Inspection' : 'Request a viewing'
+        : 'Make an enquiry';
       const whatsappHref = buildWhatsAppUrl({
         propertyName: item?.name,
         location: enqLocation,
@@ -369,8 +387,8 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
           {activeModal.kind === 'viewing' ? (
             <>
               <p>
-                Choose your preferred viewing format and timing. Requests sync directly to the
-                MIRVAI desk.
+                Choose an in-person inspection or a video walkthrough. MIRVAI will contact you to
+                confirm availability and timing.
               </p>
               <form
                 id="request-form"
@@ -378,6 +396,24 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
                 onSubmit={handleFormSubmit}
               >
                 <div className="form-grid">
+                  {showWebsitePrices && (
+                    <>
+                      {!item && (
+                        <label>
+                          Property or preferred area
+                          <input name="location" required placeholder="e.g. Omole Phase 2" />
+                        </label>
+                      )}
+                      <label>
+                        Your name
+                        <input name="clientName" autoComplete="name" required />
+                      </label>
+                      <label>
+                        WhatsApp number or email
+                        <input name="clientContact" required />
+                      </label>
+                    </>
+                  )}
                   <label>
                     Viewing type
                     <select name="channel" defaultValue="Video walkthrough">
@@ -394,9 +430,10 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
                     </select>
                   </label>
                 </div>
+                {showWebsitePrices && formError && <p role="alert">{formError}</p>}
                 <div className="form-actions">
                   <button type="submit" className="button primary">
-                    Request viewing{' '}
+                    {showWebsitePrices ? 'Request inspection' : 'Request viewing'}{' '}
                     <svg aria-hidden="true">
                       <use href="#i-arrow" />
                     </svg>
@@ -566,10 +603,32 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
       );
     }
 
-    if (activeModal.type === 'submitted') {
+    if (activeModal.type === 'about') {
       return (
         <>
-          <h2 id="modal-title">Enquiry submitted.</h2>
+          <h2 id="modal-title">About MIRVAI</h2>
+          <p>
+            MIRVAI Realty &amp; Investment helps buyers find homes and land across Lagos Mainland
+            and Island. We help you shortlist properties within your budget and arrange in-person
+            inspections or video walkthroughs.
+          </p>
+          <p>
+            Founded by Osuwah Nkechi Racheal, MIRVAI serves buyers in Lagos, across Nigeria,
+            and abroad.
+          </p>
+          <p><strong>Find. Grow. Invest.</strong></p>
+          <button type="button" className="button primary" onClick={() => onOpenForm('viewing')}>
+            Book an Inspection
+          </button>
+        </>
+      );
+    }
+
+    if (activeModal.type === 'submitted') {
+      const isInspection = showWebsitePrices && activeModal.kind === 'viewing';
+      return (
+        <>
+          <h2 id="modal-title">{isInspection ? 'Inspection requested.' : 'Enquiry submitted.'}</h2>
           <p>
             Your request has been logged for the MIRVAI team and is available inside Enquiries.
           </p>
@@ -672,6 +731,19 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
             </div>
           </details>
 
+          {showWebsitePrices && (
+            <>
+              <button type="button" className="menu-link" onClick={onOpenAboutFromMenu}>
+                About MIRVAI
+                <svg aria-hidden="true"><use href="#i-arrow" /></svg>
+              </button>
+              <button type="button" className="menu-link" onClick={() => onOpenForm('viewing')}>
+                Book an Inspection
+                <svg aria-hidden="true"><use href="#i-arrow" /></svg>
+              </button>
+            </>
+          )}
+
           <button type="button" className="menu-link" onClick={onOpenContactFromMenu}>
             Contact
           </button>
@@ -690,47 +762,49 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
             </svg>
           </button>
 
-          <button
-            type="button"
-            className="menu-link"
-            onClick={() => {
-              onCloseMenu();
-              onNavigateView('terms');
-            }}
-          >
-            Terms of Service
-            <svg aria-hidden="true">
-              <use href="#i-arrow" />
-            </svg>
-          </button>
+          <div className="menu-legal" role="group" aria-label="Legal and account information">
+            <button
+              type="button"
+              className="menu-link"
+              onClick={() => {
+                onCloseMenu();
+                onNavigateView('terms');
+              }}
+            >
+              Terms of Service
+              <svg aria-hidden="true">
+                <use href="#i-arrow" />
+              </svg>
+            </button>
 
-          <button
-            type="button"
-            className="menu-link"
-            onClick={() => {
-              onCloseMenu();
-              onNavigateView('privacy');
-            }}
-          >
-            Privacy Policy
-            <svg aria-hidden="true">
-              <use href="#i-arrow" />
-            </svg>
-          </button>
+            <button
+              type="button"
+              className="menu-link"
+              onClick={() => {
+                onCloseMenu();
+                onNavigateView('privacy');
+              }}
+            >
+              Privacy Policy
+              <svg aria-hidden="true">
+                <use href="#i-arrow" />
+              </svg>
+            </button>
 
-          <button
-            type="button"
-            className="menu-link"
-            onClick={() => {
-              onCloseMenu();
-              onNavigateView('delete');
-            }}
-          >
-            Delete Account &amp; Data
-            <svg aria-hidden="true">
-              <use href="#i-arrow" />
-            </svg>
-          </button>
+            <button
+              type="button"
+              className="menu-link"
+              onClick={() => {
+                onCloseMenu();
+                onNavigateView('delete');
+              }}
+            >
+              Delete Account &amp; Data
+              <svg aria-hidden="true">
+                <use href="#i-arrow" />
+              </svg>
+            </button>
+          </div>
         </nav>
       </dialog>
 
@@ -742,7 +816,7 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
         onClose={onCloseModal}
       >
         <div className="dialog-top">
-          <span className="eyebrow">MIRVAI / ENQUIRY</span>
+          <span className="eyebrow">{activeModal?.type === 'about' ? 'MIRVAI' : 'MIRVAI / ENQUIRY'}</span>
           <button
             type="button"
             className="icon-button"
