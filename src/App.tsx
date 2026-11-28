@@ -231,11 +231,6 @@ export function App() {
     setActiveModal({ type: 'form', kind, id: propertyId });
   };
 
-  const handleOpenContact = () => {
-    setMenuOpen(false);
-    setActiveModal({ type: 'contact' });
-  };
-
   const handleSubmitForm = (
     kind: 'viewing' | 'enquire',
     summary: string,
@@ -488,7 +483,6 @@ export function App() {
             }}
             onOpenMenu={() => setMenuOpen(true)}
             onEnquire={(id) => handleOpenForm('enquire', id)}
-            onContact={handleOpenContact}
             onOpenProperty={handleOpenProperty}
             onNavigateView={(next) => navigateToView(next, true)}
           />
@@ -557,7 +551,6 @@ export function App() {
         onCloseMenu={() => setMenuOpen(false)}
         onBrowseProperties={handleBrowseFromMenu}
         onMenuFilterSelect={handleMenuFilterSelect}
-        onOpenContactFromMenu={handleOpenContact}
         onOpenAboutFromMenu={() => {
           setMenuOpen(false);
           setActiveModal({ type: 'about' });
