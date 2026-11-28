@@ -69,8 +69,10 @@ export function shortPropertyTitle(item: { name: string; type: string; beds?: nu
   else if (/\boff[\s-]*plan\b/.test(text)) type = 'Off-plan property';
   if (!type) return item.name;
 
-  const duplex = /\bduplex\b/.test(text) && /^(Semi-detached|Detached|Terrace)$/.test(type);
-  return `${beds}-Bedroom ${type}${duplex ? ' Duplex' : ''}`;
+  const supportsHouseType = /^(Semi-detached|Detached|Terrace)$/.test(type);
+  const houseType = supportsHouseType && /\btriplex\b/.test(text) ? ' Triplex'
+    : supportsHouseType && /\bduplex\b/.test(text) ? ' Duplex' : '';
+  return `${beds}-Bedroom ${type}${houseType}`;
 }
 
 export function listingPricePair(
