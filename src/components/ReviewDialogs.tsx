@@ -169,6 +169,9 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
       if (!item) return null;
       const prices = showWebsitePrices ? listingPricePair(item.price, item.currency, usdRate) : null;
       const isSaved = savedIds.includes(item.id);
+      const isOffPlan = /\boff[\s_\-‑–]*plan\b/i.test(
+        `${item.type} ${item.status ?? ''} ${item.name}`
+      );
       const gallery = resolveListingGallery(item);
       const video = parseVideoEmbed(item.videoUrl);
       const slides: Array<
@@ -286,6 +289,10 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
                 </div>
               )}
             </div>
+          )}
+
+          {showWebsitePrices && isOffPlan && gallery.length > 0 && (
+            <p>Off-plan images may include architectural renders.</p>
           )}
 
           {prices ? (
