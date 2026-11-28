@@ -102,6 +102,7 @@ export interface HomeListing {
   type: string;
   area: 'Island' | 'Mainland';
   locale: string;
+  publicLocation?: string;
   price: number;
   currency?: 'NGN' | 'USD';
   beds?: number;
