@@ -400,3 +400,7 @@ textarea{resize:vertical;min-height:70px}
   .property-editorial{grid-template-columns:minmax(0,1fr)}
   .property-editorial .media-stage .property-photo{aspect-ratio:4 / 5}
 }
+.listing-gallery-video{flex:0 0 100%;display:grid;place-content:center;justify-items:center;gap:.6rem;aspect-ratio:16 / 10;border:0;background:#29251f;color:#f6f0e6;scroll-snap-align:start;scroll-snap-stop:always;padding:3rem}
+.listing-gallery-video span{font-size:1.65rem}
+.listing-gallery-video:focus-visible{outline-offset:-4px}
+@media(max-width:680px){.listing-gallery-video{aspect-ratio:4 / 3}}
