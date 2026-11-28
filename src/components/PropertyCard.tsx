@@ -4,6 +4,7 @@ import {
   formatCardLocation,
   formatListingPrice,
   HomeListing,
+  parseVideoEmbed,
   resolveListingGallery,
   truncateDescription,
 } from '../lib/courtyardReview';
@@ -14,20 +15,22 @@ interface PropertyCardProps {
   item: HomeListing;
   isExpanded: boolean;
   onToggleExpand: (id: string) => void;
-  onOpenProperty: (id: string) => void;
+  onOpenProperty: (id: string, startWithVideo?: boolean) => void;
   compact?: boolean;
   websiteRate?: UsdRateState;
 }
 
-function ListingPhotoGallery({ photos, title, badge }: {
+function ListingPhotoGallery({ photos, title, badge, onWatchVideo }: {
   photos: ReturnType<typeof resolveListingGallery>;
   title: string;
   badge: string;
+  onWatchVideo?: () => void;
 }) {
   const trackId = useId();
   const trackRef = useRef<HTMLDivElement>(null);
   const [photoIndex, setPhotoIndex] = useState(0);
-  const lastIndex = photos.length - 1;
+  const mediaCount = photos.length + (onWatchVideo ? 1 : 0);
+  const lastIndex = mediaCount - 1;
   const current = Math.min(photoIndex, lastIndex);
 
   const goToPhoto = (index: number) => {
@@ -37,13 +40,13 @@ function ListingPhotoGallery({ photos, title, badge }: {
   };
 
   return (
-    <div className="listing-gallery" role="group" aria-label={`Photos of ${title}`}>
+    <div className="listing-gallery" role="group" aria-label={`Property gallery for ${title}`}>
       <div
         className="listing-gallery-track"
         id={trackId}
         ref={trackRef}
         tabIndex={0}
-        aria-label="Property photos. Use the left and right arrow keys to browse."
+        aria-label="Property media. Use the left and right arrow keys to browse."
         onScroll={(event) => {
           const { scrollLeft, clientWidth } = event.currentTarget;
           if (clientWidth) {
@@ -60,6 +63,11 @@ function ListingPhotoGallery({ photos, title, badge }: {
           <img key={photo.src} src={photo.src} alt={photo.alt} width={1050} height={700}
             loading="lazy" decoding="async" draggable={false} />
         ))}
+        {onWatchVideo && (
+          <button type="button" className="listing-gallery-video" onClick={onWatchVideo}>
+            <span aria-hidden="true">▶</span> Watch video walkthrough
+          </button>
+        )}
       </div>
       <span className="luxury-card-status">{badge}</span>
       <button type="button" className="listing-gallery-arrow listing-gallery-prev"
@@ -73,7 +81,7 @@ function ListingPhotoGallery({ photos, title, badge }: {
         <span aria-hidden="true">›</span>
       </button>
       <span className="listing-gallery-counter" aria-live="polite" aria-atomic="true">
-        {current + 1} / {photos.length}
+        {current + 1} / {mediaCount}
       </span>
     </div>
   );
@@ -90,6 +98,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   const descriptionId = useId();
   const photos = resolveListingGallery(item);
   const art = photos[0];
+  const hasVideo = Boolean(websiteRate && parseVideoEmbed(item.videoUrl));
   const isOffPlan = /\boff[\s_\-‑–]*plan\b/i.test(
     `${item.type} ${item.status ?? ''} ${item.name}`
   );
@@ -115,8 +124,9 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   return (
     <article className={`luxury-card ${compact ? 'is-compact' : ''}`}>
       <div className="luxury-card-media-wrap">
-        {websiteRate && photos.length > 1 ? (
-          <ListingPhotoGallery photos={photos} title={title} badge={badgeText} />
+        {websiteRate && (photos.length > 1 || hasVideo) ? (
+          <ListingPhotoGallery photos={photos} title={title} badge={badgeText}
+            onWatchVideo={hasVideo ? () => onOpenProperty(item.id, true) : undefined} />
         ) : (
           <button
             type="button"
@@ -154,7 +164,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           </button>
         </h3>
 
-        <p className="luxury-card-location">{formatCardLocation(item.locale)}</p>
+        <p className="luxury-card-location">{item.publicLocation ?? formatCardLocation(item.locale)}</p>
 
         {prices ? (
           <div className="luxury-card-price">
