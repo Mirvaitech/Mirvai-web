@@ -569,6 +569,7 @@ export function App() {
         menuOpen={menuOpen}
         activeModal={activeModal}
         showWebsitePrices={view === 'website'}
+        showAppLinks={view === 'app' || view === 'team'}
         usdRate={usdRate}
         listings={view === 'website' ? websiteListings : state.listings}
         savedIds={state.saved}
