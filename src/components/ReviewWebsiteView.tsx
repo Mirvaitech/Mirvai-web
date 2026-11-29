@@ -212,15 +212,6 @@ export const ReviewWebsiteView: React.FC<ReviewWebsiteViewProps> = ({
         </div>
         <div className="legal-foot-links">
           <a
-            href="/app"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigateView('app');
-            }}
-          >
-            Client App
-          </a>
-          <a
             href="/terms"
             onClick={(e) => {
               e.preventDefault();
