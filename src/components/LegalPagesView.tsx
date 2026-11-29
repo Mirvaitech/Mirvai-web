@@ -105,13 +105,6 @@ export const LegalPagesView: React.FC<LegalPagesViewProps> = ({
           MIRVAI
         </a>
 
-        <a
-          className="text-button head-contact"
-          href="/app"
-          onClick={(e) => handleLinkClick(e, 'app')}
-        >
-          Open Client App
-        </a>
       </header>
 
       <div className="legal-container">
@@ -460,9 +453,6 @@ export const LegalPagesView: React.FC<LegalPagesViewProps> = ({
         <div className="legal-foot-links">
           <a href="/" onClick={(e) => handleLinkClick(e, 'website')}>
             Collection
-          </a>
-          <a href="/app" onClick={(e) => handleLinkClick(e, 'app')}>
-            Client App
           </a>
           <a href="/terms" onClick={(e) => handleLinkClick(e, 'terms')}>
             Terms of Service
