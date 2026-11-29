@@ -30,6 +30,7 @@ interface ReviewDialogsProps {
   menuOpen: boolean;
   activeModal: ActiveModal;
   showWebsitePrices: boolean;
+  showAppLinks: boolean;
   usdRate: UsdRateState;
   listings: HomeListing[];
   savedIds: string[];
@@ -55,6 +56,7 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
   menuOpen,
   activeModal,
   showWebsitePrices,
+  showAppLinks,
   usdRate,
   listings,
   savedIds,
@@ -656,15 +658,19 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
         <>
           <h2 id="modal-title">{isInspection ? 'Inspection requested.' : 'Enquiry submitted.'}</h2>
           <p>
-            Your request has been logged for the MIRVAI team and is available inside Enquiries.
+            {showAppLinks
+              ? 'Your request has been logged for the MIRVAI team and is available inside Enquiries.'
+              : 'Your request has been logged for the MIRVAI team.'}
           </p>
           <div className="form-actions">
-            <button type="button" className="button primary" onClick={onGoEnquiries}>
-              Open App Enquiries{' '}
-              <svg aria-hidden="true">
-                <use href="#i-arrow" />
-              </svg>
-            </button>
+            {showAppLinks && (
+              <button type="button" className="button primary" onClick={onGoEnquiries}>
+                Open App Enquiries{' '}
+                <svg aria-hidden="true">
+                  <use href="#i-arrow" />
+                </svg>
+              </button>
+            )}
             <a
               className="button whatsapp-button"
               href={buildWhatsAppUrl()}
@@ -746,20 +752,21 @@ export const ReviewDialogs: React.FC<ReviewDialogsProps> = ({
             </>
           )}
 
-          <button
-            type="button"
-            className="menu-link"
-            onClick={() => {
-              onCloseMenu();
-              onNavigateView('app');
-            }}
-          >
-            Client App
-            <svg aria-hidden="true">
-              <use href="#i-arrow" />
-            </svg>
-          </button>
-
+          {showAppLinks && (
+            <button
+              type="button"
+              className="menu-link"
+              onClick={() => {
+                onCloseMenu();
+                onNavigateView('app');
+              }}
+            >
+              Client App
+              <svg aria-hidden="true">
+                <use href="#i-arrow" />
+              </svg>
+            </button>
+          )}
           <div className="menu-legal" role="group" aria-label="Legal and account information">
             <button
               type="button"
